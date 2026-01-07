@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="vi">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0"
+		/>
+		<title>Kế Hoạch Vi Vu Đà Lạt 3N2D</title>
+		<script src="https://cdn.tailwindcss.com"></script>
+		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+		<style>
+			@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap");
+
+			body {
+				font-family: "Nunito", sans-serif;
+				background-color: #f5f5f4; /* Stone 100 */
+				color: #44403c; /* Stone 700 */
+			}
+
+			/* Custom Scrollbar */
+			::-webkit-scrollbar {
+				width: 8px;
+			}
+			::-webkit-scrollbar-track {
+				background: #f1f1f1;
+			}
+			::-webkit-scrollbar-thumb {
+				background: #a8a29e;
+				border-radius: 4px;
+			}
+			::-webkit-scrollbar-thumb:hover {
+				background: #78716c;
+			}
+
+			.chart-container {
+				position: relative;
+				width: 100%;
+				max-width: 500px; /* Constrain max width */
+				height: 350px;
+				max-height: 350px; /* Constrain max height */
+				margin: 0 auto;
+			}
+
+			.timeline-line::before {
+				content: "";
+				position: absolute;
+				top: 0;
+				bottom: 0;
+				left: 15px;
+				width: 2px;
+				background: #e7e5e4; /* Stone 200 */
+				z-index: 0;
+			}
+
+			.active-tab {
+				background-color: #57534e; /* Stone 600 */
+				color: white;
+				border-bottom: 2px solid #57534e;
+			}
+
+			.inactive-tab {
+				background-color: transparent;
+				color: #78716c; /* Stone 500 */
+				border-bottom: 2px solid transparent;
+			}
+			.inactive-tab:hover {
+				border-bottom: 2px solid #d6d3d1; /* Stone 300 */
+				color: #57534e;
+			}
+
+			/* Smooth fade in for dynamic content */
+			.fade-in {
+				animation: fadeIn 0.4s ease-in-out;
+			}
+
+			@keyframes fadeIn {
+				from {
+					opacity: 0;
+					transform: translateY(10px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+		</style>
+	</head>
+	<body class="antialiased selection:bg-stone-300 selection:text-stone-800">
+		<!-- Mobile Nav / Header -->
+		<header class="bg-stone-800 text-stone-50 sticky top-0 z-50 shadow-md">
+			<div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+				<div class="font-bold text-xl tracking-wide flex items-center gap-2"><span>🌲</span> Vi Vu Đà Lạt</div>
+				<nav class="hidden md:flex gap-6 text-sm font-semibold">
+					<button
+						onclick="scrollToSection('overview')"
+						class="hover:text-stone-300 transition"
+					>
+						Tổng Quan
+					</button>
+					<button
+						onclick="scrollToSection('preparation')"
+						class="hover:text-stone-300 transition"
+					>
+						Chuẩn Bị
+					</button>
+					<button
+						onclick="scrollToSection('itinerary')"
+						class="hover:text-stone-300 transition"
+					>
+						Lịch Trình
+					</button>
+					<button
+						onclick="scrollToSection('budget')"
+						class="hover:text-stone-300 transition"
+					>
+						Chi Phí
+					</button>
+					<button
+						onclick="scrollToSection('tips')"
+						class="hover:text-stone-300 transition"
+					>
+						Tips
+					</button>
+				</nav>
+				<button
+					class="md:hidden text-2xl"
+					onclick="toggleMobileMenu()"
+				>
+					☰
+				</button>
+			</div>
+			<!-- Mobile Menu -->
+			<div
+				id="mobile-menu"
+				class="hidden bg-stone-700 text-white p-4 space-y-3 md:hidden"
+			>
+				<button
+					onclick="scrollToSection('overview')"
+					class="block w-full text-left"
+				>
+					Tổng Quan
+				</button>
+				<button
+					onclick="scrollToSection('preparation')"
+					class="block w-full text-left"
+				>
+					Chuẩn Bị
+				</button>
+				<button
+					onclick="scrollToSection('itinerary')"
+					class="block w-full text-left"
+				>
+					Lịch Trình
+				</button>
+				<button
+					onclick="scrollToSection('budget')"
+					class="block w-full text-left"
+				>
+					Chi Phí
+				</button>
+				<button
+					onclick="scrollToSection('tips')"
+					class="block w-full text-left"
+				>
+					Tips
+				</button>
+			</div>
+		</header>
+
+		<main class="max-w-5xl mx-auto px-4 py-8 space-y-16">
+			<!-- SECTION 1: OVERVIEW -->
+			<section
+				id="overview"
+				class="scroll-mt-20"
+			>
+				<div class="text-center mb-10">
+					<h1 class="text-3xl md:text-5xl font-extrabold text-stone-800 mb-4">Kế Hoạch Đà Lạt 3N2D</h1>
+					<p class="text-lg text-stone-600 max-w-2xl mx-auto">
+						Chào mừng team 3 người đến với "thành phố ngàn hoa". Ứng dụng này là bản đồ số giúp bạn nắm bắt toàn bộ kế
+						hoạch: từ ngân sách, chỗ ở cho đến từng điểm đến "sống ảo" hot nhất hiện nay.
+					</p>
+				</div>
+
+				<!-- Stats Cards -->
+				<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+					<div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 text-center hover:shadow-md transition">
+						<div class="text-3xl mb-2">⏱️</div>
+						<div class="font-bold text-stone-800">3 Ngày 2 Đêm</div>
+						<div class="text-xs text-stone-500 uppercase tracking-wider">Thời gian</div>
+					</div>
+					<div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 text-center hover:shadow-md transition">
+						<div class="text-3xl mb-2">👥</div>
+						<div class="font-bold text-stone-800">3 Người</div>
+						<div class="text-xs text-stone-500 uppercase tracking-wider">Đội hình</div>
+					</div>
+					<div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 text-center hover:shadow-md transition">
+						<div class="text-3xl mb-2">💰</div>
+						<div class="font-bold text-stone-800">~2.7 Triệu</div>
+						<div class="text-xs text-stone-500 uppercase tracking-wider">Ngân sách/Người</div>
+					</div>
+					<div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 text-center hover:shadow-md transition">
+						<div class="text-3xl mb-2">📸</div>
+						<div class="font-bold text-stone-800">Chill & Ăn</div>
+						<div class="text-xs text-stone-500 uppercase tracking-wider">Phong cách</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- SECTION 2: PREPARATION -->
+			<section
+				id="preparation"
+				class="scroll-mt-20"
+			>
+				<div class="mb-6 border-l-4 border-stone-800 pl-4">
+					<h2 class="text-2xl font-bold text-stone-800">Công Tác Chuẩn Bị</h2>
+					<p class="text-stone-600 mt-1">
+						Trước khi xách balo lên và đi, đây là những thứ bạn cần "chốt đơn". Phần này giúp bạn so sánh các lựa chọn
+						di chuyển và tìm được nơi ở lý tưởng nhất cho nhóm 3 người.
+					</p>
+				</div>
+
+				<div class="grid md:grid-cols-2 gap-8">
+					<!-- Transport Card -->
+					<div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+						<div class="bg-stone-100 p-4 border-b border-stone-200 flex justify-between items-center">
+							<h3 class="font-bold text-lg">🚌 Di Chuyển</h3>
+							<span class="text-xs bg-stone-800 text-white px-2 py-1 rounded">Cần đặt trước</span>
+						</div>
+						<div class="p-6 space-y-6">
+							<div>
+								<h4 class="font-bold text-stone-700 mb-2">Đến Đà Lạt (Xe khách)</h4>
+								<ul class="list-disc list-inside text-stone-600 text-sm space-y-1">
+									<li><strong>Hãng xe:</strong> Phương Trang, Thành Bưởi, Xe phòng nằm.</li>
+									<li><strong>Giờ đi:</strong> Nên đi chuyến 23h đêm hôm trước.</li>
+									<li><strong>Lợi ích:</strong> Tiết kiệm 1 đêm khách sạn, chơi trọn vẹn ngày đầu.</li>
+								</ul>
+							</div>
+							<div class="border-t border-stone-100 pt-4">
+								<h4 class="font-bold text-stone-700 mb-2">Tại Đà Lạt (Xe máy)</h4>
+								<div class="flex gap-4">
+									<div class="flex-1 bg-stone-50 p-3 rounded border border-stone-200">
+										<div class="text-center font-bold text-stone-800">Xe Số</div>
+										<div class="text-center text-sm text-stone-500">~100k/ngày</div>
+									</div>
+									<div class="flex-1 bg-stone-50 p-3 rounded border border-stone-200">
+										<div class="text-center font-bold text-stone-800">Xe Ga</div>
+										<div class="text-center text-sm text-stone-500">~130-150k</div>
+									</div>
+								</div>
+								<p class="text-xs text-stone-500 mt-2 italic">Tip: Thuê 2 xe cho 3 người để chở đồ thoải mái.</p>
+							</div>
+						</div>
+					</div>
+
+					<!-- Accommodation Card -->
+					<div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+						<div class="bg-stone-100 p-4 border-b border-stone-200 flex justify-between items-center">
+							<h3 class="font-bold text-lg">🏠 Homestay</h3>
+							<span class="text-xs bg-stone-800 text-white px-2 py-1 rounded">Ngân sách ~600-800k/đêm</span>
+						</div>
+						<div class="p-6">
+							<p class="text-sm text-stone-600 mb-4">
+								Nên thuê phòng Dorm bao trọn hoặc phòng 1 giường đôi + 1 nệm phụ.
+							</p>
+							<div class="space-y-3">
+								<!-- Home Option 1 -->
+								<div
+									class="flex items-start gap-3 p-3 rounded hover:bg-stone-50 transition border border-transparent hover:border-stone-200"
+								>
+									<span class="text-2xl">🌿</span>
+									<div>
+										<h4 class="font-bold text-stone-800">Củi Homestay</h4>
+										<p class="text-xs text-stone-500">Mộc mạc, sân vườn rộng. ~120k/người.</p>
+									</div>
+								</div>
+								<!-- Home Option 2 -->
+								<div
+									class="flex items-start gap-3 p-3 rounded hover:bg-stone-50 transition border border-transparent hover:border-stone-200"
+								>
+									<span class="text-2xl">🔔</span>
+									<div>
+										<h4 class="font-bold text-stone-800">LengKeng Da Lat</h4>
+										<p class="text-xs text-stone-500">View thung lũng cực chill. ~500-700k/phòng.</p>
+									</div>
+								</div>
+								<!-- Home Option 3 -->
+								<div
+									class="flex items-start gap-3 p-3 rounded hover:bg-stone-50 transition border border-transparent hover:border-stone-200"
+								>
+									<span class="text-2xl">🏡</span>
+									<div>
+										<h4 class="font-bold text-stone-800">Là Nhà Homestay</h4>
+										<p class="text-xs text-stone-500">Decor vintage, nhiều góc sống ảo.</p>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- SECTION 3: ITINERARY -->
+			<section
+				id="itinerary"
+				class="scroll-mt-20"
+			>
+				<div class="mb-6 border-l-4 border-stone-800 pl-4">
+					<h2 class="text-2xl font-bold text-stone-800">Lịch Trình Chi Tiết</h2>
+					<p class="text-stone-600 mt-1">
+						Trọng tâm của chuyến đi. Lịch trình được thiết kế tối ưu theo cung đường để bạn không phải di chuyển vòng
+						vèo. Chọn từng ngày để xem chi tiết giờ giấc, địa điểm ăn uống và vui chơi.
+					</p>
+				</div>
+
+				<!-- Itinerary Tabs -->
+				<div class="flex justify-center space-x-2 md:space-x-8 mb-8 border-b border-stone-200">
+					<button
+						onclick="switchDay(1)"
+						id="tab-day-1"
+						class="active-tab px-6 py-3 font-bold text-lg transition duration-300"
+					>
+						Ngày 1
+					</button>
+					<button
+						onclick="switchDay(2)"
+						id="tab-day-2"
+						class="inactive-tab px-6 py-3 font-bold text-lg transition duration-300"
+					>
+						Ngày 2
+					</button>
+					<button
+						onclick="switchDay(3)"
+						id="tab-day-3"
+						class="inactive-tab px-6 py-3 font-bold text-lg transition duration-300"
+					>
+						Ngày 3
+					</button>
+				</div>
+
+				<!-- Dynamic Itinerary Content -->
+				<div
+					id="itinerary-content"
+					class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 md:p-10 fade-in min-h-[500px]"
+				>
+					<!-- Javascript will populate this -->
+				</div>
+			</section>
+
+			<!-- SECTION 4: BUDGET -->
+			<section
+				id="budget"
+				class="scroll-mt-20"
+			>
+				<div class="mb-6 border-l-4 border-stone-800 pl-4">
+					<h2 class="text-2xl font-bold text-stone-800">Quản Lý Chi Phí</h2>
+					<p class="text-stone-600 mt-1">
+						Tiền bạc phân minh, ái tình sòng phẳng. Biểu đồ dưới đây giúp bạn hình dung cơ cấu chi tiêu cho một người.
+						Bạn cũng có thể dùng công cụ tính toán để ước lượng tổng chi phí cho cả nhóm.
+					</p>
+				</div>
+
+				<div class="grid md:grid-cols-2 gap-8 items-center">
+					<!-- Chart Column -->
+					<div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200">
+						<h3 class="text-center font-bold text-stone-700 mb-4">Cơ Cấu Chi Tiêu (1 Người)</h3>
+						<div class="chart-container">
+							<canvas id="budgetChart"></canvas>
+						</div>
+					</div>
+
+					<!-- Calculator Column -->
+					<div class="space-y-6">
+						<div class="bg-stone-800 text-stone-50 p-6 rounded-2xl shadow-lg">
+							<h3 class="text-xl font-bold mb-4 flex items-center gap-2">🧮 Dự Tính Tổng Chi Phí</h3>
+
+							<div class="mb-4">
+								<label class="block text-sm text-stone-300 mb-1">Số lượng thành viên</label>
+								<input
+									type="number"
+									id="paxInput"
+									value="3"
+									min="1"
+									onchange="calculateTotal()"
+									class="w-full p-2 rounded bg-stone-700 border border-stone-600 focus:outline-none focus:border-stone-400 text-white font-bold"
+								/>
+							</div>
+
+							<div class="border-t border-stone-600 pt-4 mt-4">
+								<div class="flex justify-between items-end">
+									<span class="text-stone-300">Tổng cộng ước tính:</span>
+									<span
+										id="totalCostDisplay"
+										class="text-3xl font-bold text-green-400"
+										>8.100.000đ</span
+									>
+								</div>
+								<p class="text-xs text-stone-400 mt-2 text-right">~2.700.000đ / người</p>
+							</div>
+						</div>
+
+						<!-- Budget Table Summary -->
+						<div class="bg-white rounded-xl border border-stone-200 overflow-hidden">
+							<table class="w-full text-sm text-left">
+								<thead class="bg-stone-100 text-stone-700 font-bold">
+									<tr>
+										<th class="p-3">Khoản chi</th>
+										<th class="p-3 text-right">Số tiền/người</th>
+									</tr>
+								</thead>
+								<tbody class="divide-y divide-stone-100">
+									<tr>
+										<td class="p-3">Xe khách (Khứ hồi)</td>
+										<td class="p-3 text-right">600.000đ</td>
+									</tr>
+									<tr>
+										<td class="p-3">Lưu trú (2 đêm)</td>
+										<td class="p-3 text-right">500.000đ</td>
+									</tr>
+									<tr>
+										<td class="p-3">Thuê xe & Xăng</td>
+										<td class="p-3 text-right">300.000đ</td>
+									</tr>
+									<tr>
+										<td class="p-3">Ăn uống (Chính + Vặt)</td>
+										<td class="p-3 text-right">1.100.000đ</td>
+									</tr>
+									<tr>
+										<td class="p-3">Vé tham quan</td>
+										<td class="p-3 text-right">200.000đ</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- SECTION 5: TIPS -->
+			<section
+				id="tips"
+				class="scroll-mt-20 mb-20"
+			>
+				<div class="mb-6 border-l-4 border-stone-800 pl-4">
+					<h2 class="text-2xl font-bold text-stone-800">Tips Sống Sót</h2>
+					<p class="text-stone-600 mt-1">
+						Đừng để những rắc rối nhỏ làm hỏng chuyến đi. Dưới đây là những kinh nghiệm xương máu để bạn có một chuyến
+						đi Đà Lạt trọn vẹn và an toàn.
+					</p>
+				</div>
+
+				<div class="grid md:grid-cols-2 gap-4">
+					<div
+						class="bg-white p-5 rounded-xl border border-stone-200 hover:border-stone-400 transition cursor-help group"
+					>
+						<h3 class="font-bold text-stone-800 flex items-center gap-2 text-lg">
+							🧥 Trang Phục
+							<span class="text-sm font-normal text-stone-500 group-hover:text-stone-800 transition">Show detail</span>
+						</h3>
+						<p class="text-stone-600 mt-2 text-sm">
+							Đà Lạt sáng nắng, chiều mưa, tối lạnh buốt. Mang theo áo len, áo khoác gió. <strong>Must-have:</strong> Ô
+							trong suốt (vừa che mưa vừa chụp hình đẹp).
+						</p>
+					</div>
+					<div
+						class="bg-white p-5 rounded-xl border border-stone-200 hover:border-stone-400 transition cursor-help group"
+					>
+						<h3 class="font-bold text-stone-800 flex items-center gap-2 text-lg">
+							🛵 Xe Máy
+							<span class="text-sm font-normal text-stone-500 group-hover:text-stone-800 transition">Show detail</span>
+						</h3>
+						<p class="text-stone-600 mt-2 text-sm">
+							Đà Lạt nhiều dốc và không có đèn đỏ. Đi 2 người 1 xe phải chắc tay lái. Nhóm 3 người thuê 2 xe là chuẩn
+							bài.
+						</p>
+					</div>
+					<div
+						class="bg-white p-5 rounded-xl border border-stone-200 hover:border-stone-400 transition cursor-help group"
+					>
+						<h3 class="font-bold text-red-600 flex items-center gap-2 text-lg">
+							⚠️ Cảnh Báo Lừa Đảo
+							<span class="text-sm font-normal text-stone-500 group-hover:text-stone-800 transition">Show detail</span>
+						</h3>
+						<p class="text-stone-600 mt-2 text-sm">
+							Cẩn thận "cò mứt" hoặc xe ôm mời đi hái dâu miễn phí. Họ sẽ dẫn vào lò mứt ép mua hàng giá cao.
+						</p>
+					</div>
+					<div
+						class="bg-white p-5 rounded-xl border border-stone-200 hover:border-stone-400 transition cursor-help group"
+					>
+						<h3 class="font-bold text-stone-800 flex items-center gap-2 text-lg">
+							🗺️ Google Maps
+							<span class="text-sm font-normal text-stone-500 group-hover:text-stone-800 transition">Show detail</span>
+						</h3>
+						<p class="text-stone-600 mt-2 text-sm">
+							Nhiều khi Maps chỉ đường vào rừng. Nếu thấy đường quá vắng, hãy hỏi người dân địa phương ngay.
+						</p>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="bg-stone-800 text-stone-400 py-8 text-center text-sm">
+			<p>© 2024 Travel Planner App. Based on the "Ke_hoach_Da_Lat_3N2D_Team3Nguoi" report.</p>
+			<p class="mt-2">Chúc bạn có chuyến đi vui vẻ!</p>
+		</footer>
+
+		<script>
+			// --- DATA STORAGE ---
+			const itineraryData = {
+				1: {
+					title: "Check-in Thành Phố & Chill Nhẹ Nhàng",
+					goal: "Lấy lại sức sau chuyến xe đêm, loanh quanh trung tâm.",
+					events: [
+						{
+							time: "05:00",
+							icon: "🚌",
+							title: "Đến Bến Xe",
+							desc: "Trung chuyển về Homestay gửi đồ, rửa mặt mũi. Chưa check-in được nhưng cứ gửi đồ nhé.",
+						},
+						{
+							time: "07:00",
+							icon: "🍜",
+							title: "Ăn Sáng: Bánh Mì Xíu Mại",
+							desc: "Hoàng Diệu (số 26 hoặc 37). Gọi chén xíu mại nóng và sữa đậu nành.",
+							type: "food",
+						},
+						{
+							time: "08:30",
+							icon: "☕",
+							title: "Cafe Túi Mơ To",
+							desc: "Hẻm 31 Sào Nam. Quán quốc dân, view đẹp, tranh thủ sống ảo.",
+						},
+						{
+							time: "11:00",
+							icon: "🍲",
+							title: "Ăn Trưa: Lẩu Gà Lá É",
+							desc: "Quán Tao Ngộ (Đường 3/4). Nếu đông quá thì ghé Lẩu gà 668.",
+							type: "food",
+						},
+						{
+							time: "12:30",
+							icon: "😴",
+							title: "Nhận Phòng & Ngủ Trưa",
+							desc: "Về Homestay nhận phòng. Ngủ trưa cực kỳ quan trọng để tối có sức đi chơi.",
+						},
+						{
+							time: "15:00",
+							icon: "📸",
+							title: "Sống Ảo Biểu Tượng",
+							desc: "Ga Đà Lạt -> Quảng trường Lâm Viên (Nụ hoa Atiso) -> CĐ Sư Phạm Đà Lạt.",
+						},
+						{
+							time: "18:30",
+							icon: "🥩",
+							title: "Ăn Tối: Lẩu Bò Ba Toa",
+							desc: "Quán Gỗ (Hoàng Diệu). Phải đi sớm vì rất đông. Lẩu đậm đà, nhiều thịt.",
+							type: "food",
+						},
+						{
+							time: "20:00",
+							icon: "🌃",
+							title: "Chợ Đêm Đà Lạt",
+							desc: "Mua áo len, ăn dâu lắc, bánh tráng nướng. Cẩn thận cò mứt!",
+						},
+					],
+				},
+				2: {
+					title: "Săn Mây, Ngoại Thành & Tiệc BBQ",
+					goal: "Khám phá thiên nhiên hùng vĩ và buổi tối cực chill.",
+					events: [
+						{
+							time: "04:00",
+							icon: "☁️",
+							title: "Săn Mây Cầu Đất",
+							desc: "Dậy thật sớm! Cách trung tâm 25km. Mặc thật ấm (áo phao, găng tay).",
+						},
+						{
+							time: "07:00",
+							icon: "🍵",
+							title: "Đồi Chè & Điện Gió",
+							desc: "Tham quan đồi chè, tua bin gió. Ăn sáng nhẹ tại đây.",
+						},
+						{
+							time: "09:30",
+							icon: "🐶",
+							title: "Thăm Thú",
+							desc: "Ghé Chika Farm hoặc Puppy Farm trên đường về (hoặc về ngủ bù nếu mệt).",
+						},
+						{
+							time: "12:00",
+							icon: "🍗",
+							title: "Ăn Trưa: Cơm Lam Gà Nướng",
+							desc: "Quán Hương Rừng hoặc Khương Duy.",
+							type: "food",
+						},
+						{
+							time: "14:30",
+							icon: "🌲",
+							title: "Hồ Tuyền Lâm",
+							desc: "Ghé Đường hầm Đất Sét hoặc cafe Happy Hill ven hồ. Cảnh rất thơ.",
+						},
+						{
+							time: "17:30",
+							icon: "🚿",
+							title: "Về Homestay",
+							desc: "Tắm rửa, lên đồ chuẩn bị cho bữa tối quan trọng nhất.",
+						},
+						{
+							time: "18:30",
+							icon: "🔥",
+							title: "Tiệc Tối BBQ",
+							desc: "Tiệm nướng Mơ Màng hoặc Thương Thương. Vừa nướng thịt vừa ngắm view thung lũng.",
+							type: "food",
+						},
+						{
+							time: "21:00",
+							icon: "🎸",
+							title: "Acoustic / Chill",
+							desc: "Mây Lang Thang / Lululola hoặc về homestay uống bia.",
+						},
+					],
+				},
+				3: {
+					title: "Ăn Sập Đà Lạt & Mua Quà",
+					goal: "Ăn nốt món ngon, mua quà mang về và check-out.",
+					events: [
+						{
+							time: "08:00",
+							icon: "🍳",
+							title: "Ăn Sáng: Bánh Căn",
+							desc: "Bánh căn Lệ (Yersin) hoặc Nhà Chung.",
+							type: "food",
+						},
+						{
+							time: "09:30",
+							icon: "⛪",
+							title: "Nhà Thờ Domaine",
+							desc: "Nhà thờ màu hồng. Mua đồ len ủng hộ các sơ tại đây.",
+						},
+						{
+							time: "10:30",
+							icon: "🥖",
+							title: "Check-in Cuối",
+							desc: "Tiệm bánh Cối Xay Gió hoặc Cafe Tùng (Yaourt phô mai).",
+						},
+						{ time: "12:00", icon: "🧳", title: "Check-out", desc: "Trả phòng, gửi đồ tại lễ tân." },
+						{
+							time: "12:30",
+							icon: "🌯",
+							title: "Ăn Trưa: Nem Nướng",
+							desc: "Nem nướng Bà Hùng hoặc Bánh ướt lòng gà Long.",
+							type: "food",
+						},
+						{
+							time: "14:00",
+							icon: "🍓",
+							title: "Mua Quà",
+							desc: "L'angfarm (uy tín) hoặc Vườn dâu. Mua hồng treo gió, mứt, dâu tây.",
+						},
+						{ time: "16:00", icon: "👋", title: "Ra Bến Xe", desc: "Lên xe trung chuyển. Tạm biệt Đà Lạt!" },
+					],
+				},
+			};
+
+			const budgetPerPerson = {
+				transport: 900000, // 600k bus + 300k bike
+				stay: 500000,
+				food: 1100000,
+				tickets: 200000,
+			};
+
+			const costPerPersonTotal = 2700000;
+
+			// --- FUNCTIONS ---
+
+			function scrollToSection(id) {
+				const el = document.getElementById(id);
+				if (el) el.scrollIntoView({ behavior: "smooth" });
+				// Close mobile menu if open
+				document.getElementById("mobile-menu").classList.add("hidden");
+			}
+
+			function toggleMobileMenu() {
+				document.getElementById("mobile-menu").classList.toggle("hidden");
+			}
+
+			function switchDay(day) {
+				// Update Tabs
+				for (let i = 1; i <= 3; i++) {
+					const btn = document.getElementById(`tab-day-${i}`);
+					if (i === day) {
+						btn.classList.add("active-tab");
+						btn.classList.remove("inactive-tab");
+					} else {
+						btn.classList.add("inactive-tab");
+						btn.classList.remove("active-tab");
+					}
+				}
+
+				// Render Content
+				const container = document.getElementById("itinerary-content");
+				const data = itineraryData[day];
+
+				// Re-trigger animation
+				container.classList.remove("fade-in");
+				void container.offsetWidth; // trigger reflow
+				container.classList.add("fade-in");
+
+				let html = `
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold text-stone-800">${data.title}</h3>
+                    <p class="text-stone-500 italic mt-1">"${data.goal}"</p>
+                </div>
+                <div class="relative timeline-line space-y-8 pl-8">
+            `;
+
+				data.events.forEach((event) => {
+					const isFood = event.type === "food";
+					const borderColor = isFood ? "border-orange-200 bg-orange-50" : "border-stone-200 bg-white";
+					const timeColor = isFood ? "text-orange-600" : "text-stone-500";
+
+					html += `
+                    <div class="relative group">
+                        <!-- Dot -->
+                        <div class="absolute -left-[41px] top-1 w-5 h-5 rounded-full ${
+													isFood ? "bg-orange-400" : "bg-stone-300"
+												} border-4 border-white shadow-sm z-10"></div>
+                        
+                        <!-- Content -->
+                        <div class="p-4 rounded-xl border ${borderColor} shadow-sm hover:shadow-md transition">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <span class="font-bold text-lg ${timeColor}">${event.time}</span>
+                                <span class="text-2xl">${event.icon}</span>
+                            </div>
+                            <h4 class="font-bold text-stone-800 text-lg">${event.title}</h4>
+                            <p class="text-stone-600 text-sm mt-1 leading-relaxed">${event.desc}</p>
+                        </div>
+                    </div>
+                `;
+				});
+
+				html += `</div>`;
+				container.innerHTML = html;
+			}
+
+			function calculateTotal() {
+				const pax = document.getElementById("paxInput").value;
+				const total = pax * costPerPersonTotal;
+				document.getElementById("totalCostDisplay").innerText = total.toLocaleString("vi-VN") + "đ";
+			}
+
+			// --- INITIALIZATION ---
+
+			window.onload = function () {
+				// Init Itinerary Day 1
+				switchDay(1);
+
+				// Init Budget Chart
+				const ctx = document.getElementById("budgetChart").getContext("2d");
+				new Chart(ctx, {
+					type: "doughnut",
+					data: {
+						labels: ["Ăn Uống", "Di Chuyển", "Lưu Trú", "Vé Tham Quan"],
+						datasets: [
+							{
+								data: [1100000, 900000, 500000, 200000],
+								backgroundColor: [
+									"#fb923c", // Orange 400 (Food)
+									"#78716c", // Stone 500 (Transport)
+									"#a8a29e", // Stone 400 (Stay)
+									"#e7e5e4", // Stone 200 (Tickets)
+								],
+								borderWidth: 0,
+								hoverOffset: 4,
+							},
+						],
+					},
+					options: {
+						responsive: true,
+						maintainAspectRatio: false,
+						plugins: {
+							legend: {
+								position: "bottom",
+								labels: {
+									font: { family: "Nunito", size: 12 },
+									color: "#44403c",
+									padding: 20,
+								},
+							},
+							tooltip: {
+								callbacks: {
+									label: function (context) {
+										let label = context.label || "";
+										if (label) {
+											label += ": ";
+										}
+										if (context.parsed !== null) {
+											label += context.parsed.toLocaleString("vi-VN") + "đ";
+										}
+										return label;
+									},
+								},
+							},
+						},
+					},
+				});
+			};
+		</script>
+	</body>
+</html>
